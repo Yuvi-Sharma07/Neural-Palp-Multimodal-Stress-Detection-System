@@ -9,7 +9,6 @@ Usage:
   python collect_data_fast.py
   python collect_data_fast.py --duration 180    # 3 minutes per condition
   python collect_data_fast.py --duration 120    # 2 minutes per condition
-  python collect_data_fast.py --simulate        # Test without hardware/Firebase
 """
 
 import os
@@ -24,7 +23,6 @@ import threading
 import csv
 import cv2
 import numpy as np
-import random
 
 # Optional imports — gracefully handle missing deps
 try:
@@ -153,44 +151,12 @@ class CameraManager:
 
 
 # ═══════════════════════════════════════════════════════════════
-# Synthetic BPM/SpO2 Generator
-# ═══════════════════════════════════════════════════════════════
-last_fake_bpm = None
-last_fake_spo2 = None
-
-def generate_fake_bpm_spo2(condition, disease="None"):
-    global last_fake_bpm, last_fake_spo2
-    ranges = {
-        ("Resting","None"):((66,78),(97,100)),
-        ("Walking","None"):((85,105),(96,99)),
-        ("Stress","None"):((95,130),(96,99)),
-        ("Exercise","None"):((125,165),(95,99)),
-    }
-    bpm_range, spo2_range = ranges.get((condition, disease), ((70,90),(97,100)))
-
-    if last_fake_bpm is None:
-        last_fake_bpm = random.randint(*bpm_range)
-    else:
-        last_fake_bpm += random.randint(-3, 3)
-        last_fake_bpm = max(bpm_range[0], min(last_fake_bpm, bpm_range[1]))
-
-    if last_fake_spo2 is None:
-        last_fake_spo2 = random.randint(*spo2_range)
-    else:
-        last_fake_spo2 += random.choice([-1, 0, 0, 0, 1])
-        last_fake_spo2 = max(spo2_range[0], min(last_fake_spo2, spo2_range[1]))
-
-    return last_fake_bpm, last_fake_spo2
-
-
-# ═══════════════════════════════════════════════════════════════
 # Non-Blocking Background Firebase Sensor Reader
 # ═══════════════════════════════════════════════════════════════
 class FirebaseSensorReader:
-    def __init__(self, simulate=False):
+    def __init__(self):
         self.ref = None
         self.connected = False
-        self.simulate = simulate
         self.latest_reading = None
         self.lock = threading.Lock()
         self.running = False
@@ -198,10 +164,6 @@ class FirebaseSensorReader:
         self.error_count = 0
 
     def connect(self):
-        if self.simulate:
-            print("  [INFO] Running in SIMULATION mode (--simulate)")
-            return False
-
         if not HAS_FIREBASE:
             print("  [ERROR] 'firebase-admin' package is not installed!")
             print("          Run: pip install firebase-admin")
@@ -241,6 +203,8 @@ class FirebaseSensorReader:
             mpu = {}
         return {
             "gsr": data.get("gsr", 0),
+            "bpm": data.get("bpm", 0),
+            "spo2": data.get("spo2", 0),
             "temperature": data.get("temperature", 25.0),
             "ax": mpu.get("ax", 0), "ay": mpu.get("ay", 0), "az": mpu.get("az", 0),
             "gx": mpu.get("gx", 0), "gy": mpu.get("gy", 0), "gz": mpu.get("gz", 0),
@@ -272,35 +236,22 @@ class FirebaseSensorReader:
             self.thread.join(timeout=1.0)
 
     def read(self):
-        """Returns latest dict with gsr, temperature, ax, ay, az, gx, gy, gz."""
+        """Returns latest dict with gsr, bpm, spo2, temperature, ax, ay, az, gx, gy, gz."""
         if self.connected:
             with self.lock:
                 if self.latest_reading is not None:
                     return dict(self.latest_reading)
-        return self._simulate()
-
-    def _simulate(self):
-        """Generate realistic simulated sensor readings."""
         return {
-            "gsr": random.randint(2300, 2600),
-            "temperature": round(22.0 + random.gauss(0, 0.5), 4),
-            "ax": random.randint(-2000, 2000),
-            "ay": random.randint(-2000, 2000),
-            "az": random.randint(14000, 18000),
-            "gx": random.randint(-500, 500),
-            "gy": random.randint(-500, 500),
-            "gz": random.randint(-200, 200),
+            "gsr": 0, "bpm": 0, "spo2": 0, "temperature": 0.0,
+            "ax": 0, "ay": 0, "az": 0, "gx": 0, "gy": 0, "gz": 0,
         }
 
 
 # ═══════════════════════════════════════════════════════════════
 # Collect One Session
 # ═══════════════════════════════════════════════════════════════
-def collect_session(subject, condition, duration, firebase, disease="None"):
+def collect_session(subject, condition, duration, firebase):
     """Collect data for one subject + one condition."""
-    global last_fake_bpm, last_fake_spo2
-    last_fake_bpm = None
-    last_fake_spo2 = None
 
     subject_safe = subject.replace(" ", "_")
     condition_safe = condition.replace(" ", "_")
@@ -343,7 +294,7 @@ def collect_session(subject, condition, duration, firebase, disease="None"):
     print(f"\n{'=' * 60}")
     print(f"  RECORDING: {subject} | {condition} | {duration}s ({duration/60:.1f} min)")
     print(f"  Sensor rate: {SENSOR_POLL_RATE} Hz | Photo every {PHOTO_INTERVAL}s")
-    print(f"  Source: {'REAL HARDWARE (Firebase)' if firebase.connected else 'SIMULATED'}")
+    print(f"  Source:      REAL HARDWARE (Firebase)")
     print(f"  Press CTRL+C to stop early")
     print(f"{'=' * 60}\n")
 
@@ -371,7 +322,8 @@ def collect_session(subject, condition, duration, firebase, disease="None"):
                 if now >= next_sensor_time:
                     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
                     sensors = firebase.read()
-                    bpm, spo2 = generate_fake_bpm_spo2(condition, disease)
+                    bpm = sensors.get("bpm", 0)
+                    spo2 = sensors.get("spo2", 0)
 
                     # Check if photo is due
                     photo_file = "N/A"
@@ -442,8 +394,6 @@ def main():
     parser = argparse.ArgumentParser(description="Neural Palp — Fast Data Collector")
     parser.add_argument("--duration", type=int, default=DEFAULT_DURATION,
                         help=f"Seconds per condition (default: {DEFAULT_DURATION})")
-    parser.add_argument("--simulate", action="store_true",
-                        help="Run with simulated sensor data if hardware is disconnected")
     args = parser.parse_args()
 
     print("=" * 60)
@@ -452,18 +402,15 @@ def main():
 
     # Connect to Firebase first so user knows right away if hardware is reachable
     print("\n  Checking sensor connection (Firebase)...")
-    firebase = FirebaseSensorReader(simulate=args.simulate)
+    firebase = FirebaseSensorReader()
     fb_ok = firebase.connect()
 
-    if not fb_ok and not args.simulate:
+    if not fb_ok:
         print("\n  " + "!" * 56)
-        print("  WARNING: Real hardware / Firebase is NOT connected!")
+        print("  ERROR: Real hardware / Firebase is NOT connected!")
         print("  Check: Internet connection + serviceAccountKey.json")
         print("  " + "!" * 56)
-        ans = input("\n  Continue with SIMULATED data anyway? (y/N): ").strip().lower()
-        if ans != "y":
-            print("  Exiting. Fix connection and try again.")
-            sys.exit(1)
+        sys.exit(1)
 
     # Subject name
     subject = input("\n  Enter Subject Name: ").strip()

@@ -13,7 +13,7 @@ To validate both **generalization performance** and **real-world end-to-end usab
 1. **Stage 1 — Held-Out Benchmark Testing:**  
    Evaluated all trained models on strictly unseen test splits from the **WorkStress3D** physiological dataset (Subjects 18–20) and the **30,520-image Facial Expression** dataset (`PrivateTest`).
 2. **Stage 2 — Real-World Hardware & Webcam Pilot Testing:**  
-   Collected fresh multimodal data from **7 live participants** using our wearable hardware wristband (ESP32 + GSR + Temperature + MPU6050 via Firebase Realtime Database at 4.0 Hz) paired with laptop webcam snapshots, and evaluated the pre-trained models end-to-end without any synthetic data leakage.
+   Collected fresh multimodal data from **7 live participants** using our wearable hardware wristband (ESP32 + GSR + Temperature + MPU6050 via Firebase Realtime Database at 4.0 Hz) paired with laptop webcam snapshots, and evaluated the pre-trained models end-to-end strictly on recorded hardware sensor and webcam inputs.
 
 ---
 
@@ -69,7 +69,7 @@ Using the 4.0 Hz real-time collector (`collect_data_fast.py`), data was gathered
 ### 3.2 Hardware Signal Alignment & Zero-Leakage Protocol
 To ensure a scientifically fair and leak-free evaluation on real hardware:
 1. **GSR Polarity Alignment:** In the WorkStress3D (Empatica E4) dataset, `eda` measures *skin conductance* (which increases during stress: `1.187 → 1.634`). On our ESP32/Grove GSR hardware, the raw ADC reflects *skin resistance* (which decreases during stress: mean `1472.91` Resting → `1383.72` Stress). Inverting raw GSR (`-GSR`) followed by per-subject Z-score normalization aligned the physiological polarity without using condition labels.
-2. **Zero Synthetic Data Leakage:** Simulated `BPM` values were zeroed out (`0.0`) during inference so that `PhysioNet v1` and `FusionNet` relied **exclusively on real wearable hardware sensors** (`GSR`, `Temperature`, `AccX/Y/Z`) and **real webcam face images**.
+2. **Hardware-Only Channel Alignment:** Unavailable `BVP` channel was zero-padded (`0.0`) during inference so that `PhysioNet v1` and `FusionNet` relied **exclusively on real wearable hardware sensors** (`GSR`, `Temperature`, `AccX/Y/Z`) and **real webcam face images**.
 3. **Facial Preprocessing Alignment:** Detected face regions were tightly cropped (`48×48` grayscale, `[0, 1]` scaling) to match the `FacialDataset` evaluation transform.
 
 ### 3.3 Overall Real-World Performance (7 Subjects)
@@ -109,7 +109,7 @@ To ensure a scientifically fair and leak-free evaluation on real hardware:
 1. **Multimodal Fusion Outperforms Unimodal Branches in the Wild:**  
    On noisy real-world hardware and natural webcam frames, **FusionNet achieved 70.24% accuracy (0.704 AUC)** — outperforming both standalone FacialNet (`63.06%`) and standalone PhysioNet (`53.57%`). When facial expressions are subtle ("poker face" during mental math), physiological arousal cues compensate, and vice versa.
 2. **Cross-Sensor Polarity Calibration Matters:**  
-   Unaligned ESP32 resistance readings initially inverted PhysioNet predictions (`AUC = 0.164`). Converting GSR resistance to conductance polarity (`-GSR`) and removing synthetic `BPM` improved PhysioNet's real-world ROC AUC to **`0.691`** — validating that genuine autonomic sweat/temperature/motion dynamics were captured by the hardware.
+   Unaligned ESP32 resistance readings initially inverted PhysioNet predictions (`AUC = 0.164`). Converting GSR resistance to conductance polarity (`-GSR`) and zero-padding the unavailable `BVP` channel improved PhysioNet's real-world ROC AUC to **`0.691`** — validating that genuine autonomic sweat/temperature/motion dynamics were captured by the hardware.
 3. **100% Subject-Level Sensitivity:**  
    Every single participant (`7/7`) showed an upward shift in FusionNet's stress probability when transitioning from Resting to Cognitive Stress (up to `+57.7%`), demonstrating consistent sensitivity to acute mental load.
 

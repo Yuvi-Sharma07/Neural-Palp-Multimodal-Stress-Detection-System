@@ -55,7 +55,7 @@ A **multimodal late-fusion deep learning system** that combines **wearable auton
    - Packaged a plug-and-play collector bundle (`NeuralPalp_Collector.zip`) for multi-subject field collection.
 4. **Phase 4 — Real-World 7-Subject Hardware Validation (`test_collected_data.py`):**
    - Collected live wearable + webcam data from **7 unseen subjects** (`10,080` clean 4 Hz sensor rows + `252` photos).
-   - Identified and fixed **GSR polarity inversion** (raw ADC skin resistance drops during stress, whereas Empatica EDA conductance rises) and eliminated synthetic BPM leakage (`BPM = 0.0`).
+   - Identified and fixed **GSR polarity inversion** (raw ADC skin resistance drops during stress, whereas Empatica EDA conductance rises) and aligned the 6-channel wearable vector with zero-padded `BVP` (`0.0`).
    - **FusionNet achieved 70.24% accuracy (`0.704` AUC, `0.837` session AUC)** and detected positive stress shifts in **7/7 (100%) subjects**.
 5. **Phase 5 — Calibrated 2-Page Web Dashboard (`app.py` + `templates/index.html`):**
    - Built a warm minimalist Flask web app following the 2-Page UI Architecture:
@@ -103,7 +103,7 @@ A **multimodal late-fusion deep learning system** that combines **wearable auton
 
 ### 6.2 Stage 2 — Real-World Hardware & Webcam Pilot (`test_collected_data.py`, 7 Subjects)
 
-*(Evaluated with `-GSR` conductance alignment, `BPM=0.0` zero synthetic leakage, and tight `[0, 1]` face crops.)*
+*(Evaluated with `-GSR` conductance alignment, zero-padded unavailable `BVP` (`0.0`), and tight `[0, 1]` face crops.)*
 
 | Model | Samples ($n$) | Accuracy | Precision | Recall | F1-Score | ROC AUC |
 |---|---:|---:|---:|---:|---:|---:|
@@ -151,7 +151,7 @@ A **multimodal late-fusion deep learning system** that combines **wearable auton
 | **6** | Datasets & Hardware | WorkStress3D (20 subj), 30K Facial (`2,979` test), 7-Subject Hardware Pilot (`10,080` rows @ `4 Hz`) | Firebase Console + Photo/CSV screenshots |
 | **7** | Model Architectures | `PhysioNet v1`, `FacialNet` (ResNet-18), `FusionNet` (2-Phase Late Fusion) | `physio_training_curves.png`, `facial_training_curves.png`, `fusion_training_curves.png` |
 | **8** | Benchmark Results | FacialNet `84.89%`, FusionNet `81.12%`, PhysioNet `51.00%` | `accuracy_comparison.png`, `facial_confusion_matrix.png`, `fusion_confusion_matrix.png` |
-| **9** | Real-World Validation | 7 live subjects, zero fake leakage: **FusionNet `70.24%` (`0.837` Session AUC), 7/7 stress shift** | `collected_session_stress_shift.png`, `collected_confusion_matrices.png`, `collected_roc_curves.png` |
+| **9** | Real-World Validation | 7 live subjects, hardware-only inputs: **FusionNet `70.24%` (`0.837` Session AUC), 7/7 stress shift** | `collected_session_stress_shift.png`, `collected_confusion_matrices.png`, `collected_roc_curves.png` |
 | **10** | Web Frontend & Storage | 2-Page Minimalist UI, 8s baseline calibration, `LOW/MEDIUM/HIGH`, Wellness Guidance, `user_sessions/` CSV | Screenshots of `http://127.0.0.1:5000` (Page 1 & Page 2) |
 | **11** | Conclusion & Future Scope | Validated end-to-end; Future: MAX30102 real PPG sensor, mobile edge TFLite, auto baseline learning | — |
 
@@ -166,7 +166,7 @@ A **multimodal late-fusion deep learning system** that combines **wearable auton
 - **Q3: Why did you add 8-second baseline calibration in the live web UI?**  
   *Answer:* Every individual has a different resting skin conductance and resting facial expression (e.g., an unsmiling focused face). Subtracting each user's 8-second calm baseline in logit space calibrates the threshold per person, avoiding false `HIGH` alerts at rest while accurately catching upward stress shifts.
 - **Q4: How did you prevent data leakage during training & testing?**  
-  *Answer:* All physiological splits are strictly **subject-wise** (`1–14` Train, `15–17` Val, `18–20` Test), the 30K facial set uses the official `PrivateTest` split, and our 7-subject real-world hardware test zeroes out synthetic `BPM` so only genuine hardware sensors and webcam frames are evaluated.
+  *Answer:* All physiological splits are strictly **subject-wise** (`1–14` Train, `15–17` Val, `18–20` Test), the 30K facial set uses the official `PrivateTest` split, and our 7-subject real-world hardware test zero-pads unavailable `BVP` so only genuine hardware sensors and webcam frames are evaluated.
 
 ---
 

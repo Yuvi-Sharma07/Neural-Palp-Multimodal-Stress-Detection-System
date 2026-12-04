@@ -22,7 +22,6 @@ import threading
 import csv
 import cv2
 import numpy as np
-import random
 import sounddevice as sd
 from scipy.io import wavfile
 import firebase_admin
@@ -148,47 +147,6 @@ class CameraManager:
             print("-> Webcam Released...")
 
 
-last_fake_bpm = None
-last_fake_spo2 = None
-
-def generate_fake_bpm_spo2(condition, disease):
-    global last_fake_bpm, last_fake_spo2
-
-    ranges = {
-        ("Resting","None"):((66,78),(97,100)),
-        ("Walking","None"):((85,105),(96,99)),
-        ("Exercise","None"):((125,165),(95,99)),
-        ("Stress","None"):((95,130),(96,99)),
-        ("Resting","Heart"):((82,105),(97,100)),
-        ("Walking","Heart"):((100,125),(96,99)),
-        ("Exercise","Heart"):((145,180),(94,98)),
-        ("Stress","Heart"):((115,155),(95,99)),
-        ("Resting","Lung"):((66,78),(90,95)),
-        ("Walking","Lung"):((85,105),(88,94)),
-        ("Exercise","Lung"):((125,165),(85,92)),
-        ("Stress","Lung"):((95,130),(88,94)),
-        ("Resting","Both"):((88,110),(88,94)),
-        ("Walking","Both"):((105,130),(86,92)),
-        ("Exercise","Both"):((150,185),(82,90)),
-        ("Stress","Both"):((120,165),(84,91))
-    }
-
-    bpm_range, spo2_range = ranges.get((condition,disease),((70,90),(97,100)))
-
-    if last_fake_bpm is None:
-        last_fake_bpm = random.randint(*bpm_range)
-    else:
-        last_fake_bpm += random.randint(-3,3)
-        last_fake_bpm = max(bpm_range[0], min(last_fake_bpm, bpm_range[1]))
-
-    if last_fake_spo2 is None:
-        last_fake_spo2 = random.randint(*spo2_range)
-    else:
-        last_fake_spo2 += random.choice([-1,0,0,0,1])
-        last_fake_spo2 = max(spo2_range[0], min(last_fake_spo2, spo2_range[1]))
-
-    return last_fake_bpm, last_fake_spo2
-
 # =====================================================================
 # MAIN APPLICATION
 # =====================================================================
@@ -213,21 +171,6 @@ def main():
 
     # Make safe directory names
     subject_safe = subject.replace(" ", "_")
-
-    print("\nMedical Condition")
-    print("1. None")
-    print("2. Heart Disease")
-    print("3. Lung Disease")
-    print("4. Heart + Lung Disease")
-
-    choice = input("Select (1-4): ").strip()
-
-    disease = {
-        "1":"None",
-        "2":"Heart",
-        "3":"Lung",
-        "4":"Both"
-    }.get(choice,"None")
 
     condition_safe = condition.replace(" ", "_")
     timestamp_str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
@@ -329,10 +272,9 @@ def main():
             else:
                 print(f"[{timestamp}] Camera frame not available.")
 
-            # --- Generate Synthetic BPM and SpO2 ---
-            bpm, spo2 = generate_fake_bpm_spo2(condition, disease)
-
             # --- Fetch Firebase Sensor Data ---
+            bpm = 0
+            spo2 = 0
             gsr = "N/A"
             temp = "N/A"
             ax, ay, az = "N/A", "N/A", "N/A"
@@ -341,7 +283,8 @@ def main():
             try:
                 data = ref.get()
                 if isinstance(data, dict):
-                    # Remaining sensors come from Firebase
+                    bpm = data.get("bpm", 0)
+                    spo2 = data.get("spo2", 0)
                     gsr = data.get("gsr", "N/A")
                     temp = data.get("temperature", "N/A")
                     

@@ -142,7 +142,7 @@ class LiveFirebasePoller:
         az = float(mpu.get("az", 0))
 
         # Aligned 6-channel vector matching WorkStress3D feature order:
-        # [-GSR (resistance->conductance), 0.0 (no synthetic BVP), Temp, AccX, AccY, AccZ]
+        # [-GSR (resistance->conductance), 0.0 (unavailable BVP zero-padded), Temp, AccX, AccY, AccZ]
         vec = np.array([-gsr, 0.0, temp, ax, ay, az], dtype=np.float32)
         with self.lock:
             self.latest_raw = {"gsr": gsr, "temp": temp, "ax": ax, "ay": ay, "az": az}

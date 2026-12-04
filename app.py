@@ -20,7 +20,6 @@ import csv
 import json
 import time
 import base64
-import random
 import threading
 from datetime import datetime
 from collections import deque
@@ -202,7 +201,7 @@ class NeuralPalpEngine:
 
         # Shared Wearable (Firebase) State
         self.sensor_lock = threading.Lock()
-        self.latest_raw = {"gsr": 0.0, "temp": 0.0, "ax": 0.0, "ay": 0.0, "az": 0.0, "bpm": 72}
+        self.latest_raw = {"gsr": 0.0, "temp": 0.0, "ax": 0.0, "ay": 0.0, "az": 0.0, "bpm": 0.0}
         self.acc_mag_history = deque(maxlen=20)
         self.current_motion = "Stable"
         self.firebase_connected = False
@@ -290,8 +289,7 @@ class NeuralPalpEngine:
         vec = np.array([-gsr, 0.0, temp, ax, ay, az], dtype=np.float32)
 
         with self.sensor_lock:
-            prev_bpm = self.latest_raw.get("bpm", 75)
-            bpm = int(max(68, min(115, prev_bpm + random.randint(-2, 2))))
+            bpm = float(data.get("bpm", 0) or 0)
             self.latest_raw = {"gsr": gsr, "temp": temp, "ax": ax, "ay": ay, "az": az, "bpm": bpm}
             self.acc_mag_history.append(mag)
             self.current_motion = (
