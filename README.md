@@ -6,58 +6,51 @@ It also contains a real-time data collection pipeline integrated with Firebase, 
 
 ---
 
-## 📁 Project Directory Structure
+## Project Directory Structure
 
 ```
-D:\Capstone\
-├── config.py                  # Central configuration (hyperparams, paths, device)
+Neural-Palp/
+├── app.py                     # Multi-user Flask web server with 8s baseline calibration
+├── templates/index.html       # 2-page live stress monitoring & assessment web UI
+├── START_PUBLIC_SERVER.bat    # Windows launcher for Flask server + Cloudflare HTTPS tunnel
+├── config.py                  # Central configuration (hyperparameters, paths, device)
 ├── utils.py                   # EarlyStopping, metrics, and plotting helpers
 ├── requirements.txt           # Python dependencies
-├── README.md                  # Project documentation (this file)
-├── collect_multimodal_data.py # Real-time sensor, video, and audio data collector
+├── requirements_deploy.txt    # Cloud deployment dependencies
+├── Dockerfile                 # Container definition for cloud deployment
+├── README.md                  # Project documentation
+├── TESTING_AND_RESULTS_REPORT.md # Benchmark & 7-subject real-world validation report
+├── collect_data_fast.py       # 4 Hz Firebase wearable + webcam + audio collector
+├── collect_multimodal_data.py # Legacy multimodal sensor, video, and audio collector
+├── test_collected_data.py     # Real-world 7-subject hardware & webcam evaluation script
+├── live_demo.py               # Standalone OpenCV live multimodal inference demo
 ├── serviceAccountKey.json     # Firebase service account credential (gitignored)
 │
 ├── data/
 │   ├── __init__.py
 │   ├── physio_dataset.py      # Physiological signal loader with sliding windows
+│   ├── physio_dataset_v2.py   # Subject-wise LOSO dataset loader
 │   └── facial_dataset.py      # Facial expression dataset loader (30K images)
 │
 ├── models/
 │   ├── __init__.py
 │   ├── physio_model.py        # PhysioNet (1D-CNN + BiLSTM + Survey integration)
+│   ├── physio_model_v2.py     # Regularized PhysioNet v2 architecture
+│   ├── physio_tcn.py          # Temporal Convolutional Network physiological branch
 │   ├── facial_model.py        # FacialNet (ResNet-18 Transfer Learning)
-│   └── fusion_model.py        # FusionNet (Late Fusion Model)
+│   ├── fusion_model.py        # FusionNet (Late Fusion Model)
+│   └── registry.py            # Unified model factory
 │
 ├── train_physio.py            # PhysioNet training script
+├── train_physio_tcn.py        # TCN physiological training script
 ├── train_facial.py            # FacialNet training script
 ├── train_fusion.py            # FusionNet two-phase training script
 ├── evaluate.py                # Unified evaluation script (metrics, confusion matrix, ROC)
 │
-├── checkpoints/               # Directory for saving best trained models (gitignored)
-│   ├── physio_best.pth        # Trained PhysioNet weights (~2.9 MB)
-│   ├── facial_best.pth        # Trained FacialNet weights (~45 MB)
-│   └── fusion_best.pth        # Trained FusionNet weights (~49 MB)
-│
-├── plots/                     # Generated training curves & evaluation heatmaps
-│   ├── physio_training_curves.png
-│   ├── physio_confusion_matrix.png
-│   ├── physio_roc_curve.png
-│   ├── facial_training_curves.png
-│   ├── facial_confusion_matrix.png
-│   ├── facial_roc_curve.png
-│   ├── fusion_training_curves.png
-│   ├── fusion_confusion_matrix.png
-│   └── fusion_roc_curve.png
-│
-├── dataset/                   # Directory where real-time collected data is saved
-│   ├── collected_data.csv     # Logged sensor values and timestamps
-│   ├── photos/                # Webcam images captured during recording session
-│   └── audio/                 # Recorded microphone audio (.wav files)
-│
-└── Stress analysis from physiological data under pressure WorkStress3D Dataset/ (gitignored)
-    ├── PhysiologicalSignals/   (15s, 30s, 60s CSV files)
-    ├── TheFacialExpressions/   (facial_expression.csv — 83 images as pixel strings)
-    └── Survey/                 (PSS, PANAS, Demographics, Instant Questionnaires)
+├── checkpoints/               # Saved model weights (gitignored)
+├── plots/                     # Benchmark & real-world validation plots
+├── results/                   # Ablation, LOSO, and comparison artifacts
+└── dataset/                   # Collected experimental data (gitignored)
 ```
 
 ---
