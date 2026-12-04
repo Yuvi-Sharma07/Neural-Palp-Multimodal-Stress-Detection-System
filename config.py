@@ -12,17 +12,19 @@ import torch
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 NUM_WORKERS = 0 if os.name == "nt" else 4  # Windows doesn't support multiprocessing well
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 # ──────────────────────────────────────────────
 # Dataset Paths
 # ──────────────────────────────────────────────
-DATASET_ROOT = r"D:\Capstone\Stress analysis from physiological data under pressure WorkStress3D Dataset"
+DATASET_ROOT = os.path.join(BASE_DIR, "Stress analysis from physiological data under pressure WorkStress3D Dataset")
 
 PHYSIO_15S_PATH = os.path.join(DATASET_ROOT, "PhysiologicalSignals", "physiological_signals_15sn.csv")
 PHYSIO_30S_PATH = os.path.join(DATASET_ROOT, "PhysiologicalSignals", "physiological_signals_30sn.csv")
 PHYSIO_60S_PATH = os.path.join(DATASET_ROOT, "PhysiologicalSignals", "physiological_signals_60sn.csv")
 
 # Use the new 30,520-image facial dataset
-FACIAL_PATH = os.path.join(r"D:\Capstone", "new dataser", "TheFacialExpressions", "facial_dataset_2_class.csv")
+FACIAL_PATH = os.path.join(BASE_DIR, "new dataser", "TheFacialExpressions", "facial_dataset_2_class.csv")
 
 SURVEY_PSS_PATH = os.path.join(DATASET_ROOT, "Survey", "generalStressTest.csv")
 SURVEY_PANAS_PATH = os.path.join(DATASET_ROOT, "Survey", "PANAS.csv")
@@ -32,7 +34,7 @@ SURVEY_INSTANT_PATH = os.path.join(DATASET_ROOT, "Survey", "instantQuestionnaire
 # ──────────────────────────────────────────────
 # Checkpoint Paths
 # ──────────────────────────────────────────────
-CHECKPOINT_DIR = os.path.join("D:\\Capstone", "checkpoints")
+CHECKPOINT_DIR = os.path.join(BASE_DIR, "checkpoints")
 os.makedirs(CHECKPOINT_DIR, exist_ok=True)
 
 PHYSIO_CHECKPOINT = os.path.join(CHECKPOINT_DIR, "physio_best.pth")
@@ -40,8 +42,42 @@ FACIAL_CHECKPOINT = os.path.join(CHECKPOINT_DIR, "facial_best.pth")
 FUSION_CHECKPOINT = os.path.join(CHECKPOINT_DIR, "fusion_best.pth")
 
 # Plot output directory
-PLOT_DIR = os.path.join("D:\\Capstone", "plots")
+PLOT_DIR = os.path.join(BASE_DIR, "plots")
 os.makedirs(PLOT_DIR, exist_ok=True)
+
+# ──────────────────────────────────────────────
+# Switchable Physiological Model Configuration
+# ──────────────────────────────────────────────
+# Overridable by CLI flag --physio_model, env var ACTIVE_PHYSIO_MODEL, or direct assignment
+def _resolve_active_physio_model():
+    import sys
+    for i, arg in enumerate(sys.argv):
+        if arg == "--physio_model" and i + 1 < len(sys.argv):
+            return sys.argv[i + 1]
+        elif arg.startswith("--physio_model="):
+            return arg.split("=", 1)[1]
+    if "ACTIVE_PHYSIO_MODEL" in os.environ:
+        return os.environ["ACTIVE_PHYSIO_MODEL"]
+    return "physionet_v1"
+
+ACTIVE_PHYSIO_MODEL = _resolve_active_physio_model()
+
+
+def get_active_physio_model():
+    """Retrieve currently active physiological model name."""
+    return _resolve_active_physio_model()
+
+
+def get_fusion_checkpoint(physio_model_name=None):
+    """Retrieve fusion checkpoint corresponding to active physio model."""
+    name = (physio_model_name or get_active_physio_model()).lower()
+    if name in ["physionet_v1", "v1", "physio"]:
+        # Fall back to default fusion_best.pth if specific v1 checkpoint not created
+        specific = os.path.join(CHECKPOINT_DIR, "fusion_best_physionet_v1.pth")
+        if os.path.exists(specific):
+            return specific
+        return FUSION_CHECKPOINT
+    return os.path.join(CHECKPOINT_DIR, f"fusion_best_{name}.pth")
 
 # ──────────────────────────────────────────────
 # Physiological Model Hyperparameters
@@ -111,6 +147,7 @@ def print_config():
     print(f"  Train Subjects:      {TRAIN_SUBJECTS}")
     print(f"  Val Subjects:        {VAL_SUBJECTS}")
     print(f"  Test Subjects:       {TEST_SUBJECTS}")
+    print(f"  Active Physio Model: {ACTIVE_PHYSIO_MODEL}")
     print("=" * 60)
 
 

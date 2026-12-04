@@ -46,7 +46,12 @@ Thumbs.db
 
 # Capstone Data Collection
 dataset/
+dataset_collected/
+user_sessions/
 serviceAccountKey.json
 *.wav
 *.jpg
+*.zip
+Share_With_Friend/
+NeuralPalp_Collector.zip
 
