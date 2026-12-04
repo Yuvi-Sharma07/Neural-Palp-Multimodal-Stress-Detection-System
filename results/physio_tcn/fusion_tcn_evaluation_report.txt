@@ -1,0 +1,17 @@
+
+==================================================
+  Accuracy:  0.8434
+  Precision: 0.8435
+  Recall:    0.8434
+  F1 Score:  0.8434
+==================================================
+
+Classification Report:
+              precision    recall  f1-score   support
+
+Not Stressed       0.86      0.85      0.85       133
+    Stressed       0.83      0.84      0.83       116
+
+    accuracy                           0.84       249
+   macro avg       0.84      0.84      0.84       249
+weighted avg       0.84      0.84      0.84       249

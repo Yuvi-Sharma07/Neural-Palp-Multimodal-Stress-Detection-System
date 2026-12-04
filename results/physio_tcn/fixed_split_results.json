@@ -1,0 +1,59 @@
+{
+  "model_name": "PhysioTCN",
+  "split_type": "fixed",
+  "train_subjects": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "val_subjects": [
+    15,
+    16,
+    17
+  ],
+  "test_subjects": [
+    18,
+    19,
+    20
+  ],
+  "test_window_count": 249,
+  "test_class_distribution": {
+    "not_stressed": 133,
+    "stressed": 116
+  },
+  "use_survey": false,
+  "parameters": 273186,
+  "receptive_field_steps": 61,
+  "metrics": {
+    "accuracy": 0.5582329317269076,
+    "balanced_accuracy": 0.5440432978999222,
+    "macro_f1": 0.5300274536719286,
+    "macro_precision": 0.553319209039548,
+    "macro_recall": 0.5440432978999222,
+    "weighted_precision": 0.554114764141311,
+    "weighted_recall": 0.5582329317269076,
+    "weighted_f1": 0.5378879967364308,
+    "roc_auc": 0.5669561835623541
+  },
+  "confusion_matrix": [
+    [
+      100,
+      33
+    ],
+    [
+      77,
+      39
+    ]
+  ]
+}

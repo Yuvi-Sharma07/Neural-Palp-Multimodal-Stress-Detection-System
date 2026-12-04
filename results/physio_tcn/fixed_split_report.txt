@@ -1,0 +1,23 @@
+==================================================
+  Accuracy:          0.5582
+  Balanced Accuracy: 0.5440
+  Weighted Prec:     0.5541
+  Weighted Recall:   0.5582
+  Weighted F1:       0.5379
+  Macro F1:          0.5300
+  ROC AUC:           0.5670
+==================================================
+
+Classification Report:
+              precision    recall  f1-score   support
+
+Not Stressed     0.5650    0.7519    0.6452       133
+    Stressed     0.5417    0.3362    0.4149       116
+
+    accuracy                         0.5582       249
+   macro avg     0.5533    0.5440    0.5300       249
+weighted avg     0.5541    0.5582    0.5379       249
+
+
+Confusion Matrix:
+[[100, 33], [77, 39]]
