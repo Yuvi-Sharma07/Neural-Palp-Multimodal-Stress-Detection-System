@@ -28,25 +28,38 @@ class FusionNet(nn.Module):
 
     def __init__(self, num_physio_channels=6, num_survey_features=17,
                  physio_classes=2, facial_classes=2, fusion_classes=2,
-                 dropout=0.5, freeze_submodels=True):
+                 dropout=0.5, freeze_submodels=True,
+                 physio_model=None, physio_model_name=None):
         super(FusionNet, self).__init__()
 
         self.freeze_submodels = freeze_submodels
 
         # Sub-models (pretrained weights loaded separately)
-        self.physio_model = PhysioNet(
-            num_physio_channels=num_physio_channels,
-            num_survey_features=num_survey_features,
-            num_classes=physio_classes,
-        )
+        if physio_model is not None:
+            self.physio_model = physio_model
+        elif physio_model_name is not None:
+            from models.registry import build_physio_model
+            self.physio_model, _ = build_physio_model(
+                physio_model_name,
+                num_classes=physio_classes,
+                num_physio_channels=num_physio_channels,
+                num_survey_features=num_survey_features
+            )
+        else:
+            self.physio_model = PhysioNet(
+                num_physio_channels=num_physio_channels,
+                num_survey_features=num_survey_features,
+                num_classes=physio_classes,
+            )
         self.facial_model = FacialNet(num_classes=facial_classes)
 
         # Optionally freeze sub-model weights
         if freeze_submodels:
             self._freeze_submodels()
 
-        # Fusion head: 256 (physio) + 256 (facial) = 512
-        feature_dim = 256 + 256  # Both sub-models output 256-d features
+        # Fusion head: physio_feature_dim (default 256) + 256 (facial)
+        physio_feat_dim = getattr(self.physio_model, "feature_dim", getattr(self.physio_model, "temporal_dim", 256))
+        feature_dim = physio_feat_dim + 256  # Both sub-models output 256-d features by default
         self.fusion_head = nn.Sequential(
             nn.Linear(feature_dim, 256),
             nn.BatchNorm1d(256),
@@ -83,7 +96,7 @@ class FusionNet(nn.Module):
         """Load pretrained weights into sub-models."""
         physio_state = torch.load(physio_path, map_location="cpu", weights_only=True)
         self.physio_model.load_state_dict(physio_state)
-        print(f"  [OK] Loaded PhysioNet weights from {physio_path}")
+        print(f"  [OK] Loaded {self.physio_model.__class__.__name__} weights from {physio_path}")
 
         facial_state = torch.load(facial_path, map_location="cpu", weights_only=True)
         self.facial_model.load_state_dict(facial_state)
