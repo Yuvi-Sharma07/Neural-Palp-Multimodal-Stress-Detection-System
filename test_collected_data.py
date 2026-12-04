@@ -4,11 +4,11 @@ Real-World Hardware & Webcam Dataset Evaluation Script.
 Evaluates the original Neural Palp models (PhysioNet v1, FacialNet, FusionNet)
 on the newly collected 7-subject real-world dataset in dataset_collected/dataset/.
 
-Signal Alignment (No Synthetic Data Leakage):
+Signal Alignment (Hardware-Only Channels):
 - FacialNet: Tight grayscale face crop (48x48, [0, 1]) matching FacialDataset.
 - PhysioNet v1: Raw ESP32 GSR resistance inverted (-GSR) to match Empatica skin
-  conductance polarity; synthetic BPM zeroed out (0.0) so only real hardware
-  channels (GSR, Temp, Accel X/Y/Z) are evaluated; per-subject Z-score norm.
+  conductance polarity; unavailable BVP channel zero-padded (0.0) so only
+  hardware channels (GSR, Temp, Accel X/Y/Z) are evaluated; per-subject Z-score norm.
 
 Usage:
     python test_collected_data.py
@@ -133,12 +133,12 @@ def build_physio_windows(df):
     Build per-subject normalized 6-channel sliding windows (size=200, stride=100).
     Uses only real hardware sensors:
       - GSR inverted (-GSR) to align resistance -> skin conductance polarity
-      - BPM zeroed out (0.0) to avoid synthetic label leakage
+      - Unavailable BVP channel zero-padded (0.0)
       - Real Temperature + 3-axis Accelerometer (AccX, AccY, AccZ)
     """
     aligned = df.copy()
     aligned["eda_aligned"] = -aligned["GSR"].astype(np.float32)
-    aligned["bvp_aligned"] = 0.0  # Exclude synthetic BPM
+    aligned["bvp_aligned"] = 0.0  # Zero-pad unavailable BVP channel
     col_map = ["eda_aligned", "bvp_aligned", "Temperature", "AccX", "AccY", "AccZ"]
 
     windows = []

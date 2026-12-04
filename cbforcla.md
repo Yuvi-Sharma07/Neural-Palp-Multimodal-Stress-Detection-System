@@ -55,7 +55,7 @@ Cognitive load and psychological stress are physiological, neurological, and aff
 2. **Spatial Visual Stream (FacialNet):** Extracts subtle micro-expression landmarks using a fine-tuned ResNet-18 transfer learning backbone.
 3. **Contextual Enrichment:** Integrates subject-level baseline metrics (Perceived Stress Scale, Positive/Negative Affect Schedule, demographic indicators).
 4. **Late Multimodal Fusion (FusionNet):** Projects disjoint 256-dimensional unimodal representations into a unified 512-dimensional shared embedding space, optimized using a two-phase training protocol.
-5. **Real-Time Edge/Hardware Acquisition:** Couples cloud IoT (Firebase Realtime Database), low-latency DirectShow camera capture, audio recording, and synthetic hemodynamic signal simulation.
+5. **Real-Time Edge/Hardware Acquisition:** Couples cloud IoT (Firebase Realtime Database), low-latency DirectShow camera capture, and continuous audio recording.
 
 ```
        [ Wearable Sensors ]                [ Webcam / Video ]            [ Survey / Context ]
@@ -103,7 +103,6 @@ The project evolved through five distinct, documented phases from initial protot
 - **Firebase Realtime Database:** Established a streaming ingestion loop with Firebase cloud endpoints for GSR (Galvanic Skin Response), body temperature, and MPU6050 6-axis accelerometer/gyroscope readings.
 - **Zero-Latency Webcam Grabber:** Developed a dedicated threaded `CameraManager` utilizing Windows DirectShow (`cv2.CAP_DSHOW`) to bypass OpenCV's default multi-frame buffering lag, capturing synchronous timestamped facial images every 10 seconds.
 - **Acoustic Recording:** Spawned an asynchronous `AudioRecorder` capturing high-fidelity 44.1 kHz mono WAV streams.
-- **Hemodynamic Simulator:** Implemented a continuous random-walk simulator for real-time Heart Rate (BPM) and blood oxygen saturation ($SpO_2$) keyed to physical activity levels.
 
 ### Phase 4: Rigorous Scientific Investigation — The 8-Task LOSO Suite
 - **Uncovering the Generalization Gap:** Moving from a single 14/3/3 subject-wise split to strict **20-Fold Leave-One-Subject-Out (LOSO) Cross-Validation** revealed that raw physiological models exhibited high subject variance (~56.87% accuracy).
@@ -170,7 +169,7 @@ d:\Capstone\
 │   └── fusion_best.pth         # FusionNet checkpoint (~49.0 MB)
 │
 ├── dataset/                    # Real-time experimental logs from collect_multimodal_data.py
-│   ├── collected_data.csv      # Logged telemetry (GSR, Temp, IMU, synthetic BPM/SpO2)
+│   ├── collected_data.csv      # Logged telemetry (GSR, Temp, IMU, optional BPM/SpO2)
 │   ├── photos/                 # Captured webcam frames
 │   └── audio/                  # Captured microphone audio recordings (.wav)
 │
@@ -510,7 +509,6 @@ graph TD
         T1["Thread 1: Firebase Realtime Database Listener<br/>(GSR, Body Temp, MPU6050 6-Axis IMU)"]
         T2["Thread 2: CameraManager DirectShow Grabber<br/>(30 FPS Continuous Flush, 10s Snapshot)"]
         T3["Thread 3: AudioRecorder Asynchronous Daemon<br/>(44.1 kHz Mono WAV Capture)"]
-        T4["Thread 4: Hemodynamic State Simulator<br/>(Dynamic Random-Walk BPM & SpO2)"]
     end
 
     subgraph Storage_Targets["Persistent File Storage (dataset/)"]
@@ -520,7 +518,6 @@ graph TD
     end
 
     T1 -->|Real-Time Telemetry| MainThread
-    T4 -->|BPM & SpO2| MainThread
     MainThread -->|Synchronous Log| CSV
     T2 -->|10-Sec Capture| IMG
     T3 -->|Session Audio| WAV
@@ -548,9 +545,6 @@ while self.running:
 ### 3. Asynchronous Audio Recorder
 - Uses `sounddevice.InputStream` at 44,100 Hz mono PCM format.
 - Captures ambient vocal and acoustic signals during cognitive tasks, saved to `dataset/audio/`.
-
-### 4. Synthetic Hemodynamic State Simulator
-- Simulates instantaneous Heart Rate ($\text{BPM}$) and blood oxygen saturation ($SpO_2$) keyed to physical activity level (`Resting`, `Walking`, `Stress`, `Exercise`) and underlying condition (`None`, `Heart`, `Lung`, `Both`) using bounded random-walk equations.
 
 ---
 

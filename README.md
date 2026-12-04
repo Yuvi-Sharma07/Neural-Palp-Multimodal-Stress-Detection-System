@@ -276,8 +276,6 @@ The script `collect_multimodal_data.py` acts as an active recorder for live expe
 3. **Webcam Grabber (Anti-Buffering)**:
    - Implements a dedicated camera grabber thread (`CameraManager`) that queries OpenCV frame captures at 30 FPS.
    - Employs a thread-safe frame access loop to bypass OpenCV's default internal buffer delay, saving a high-definition image to `dataset/photos/` every 10 seconds.
-4. **Synthetic Signal Generation**:
-   - Generates simulated heart rate (`BPM`) and blood oxygen levels (`SpO2`) values depending on the selected physical condition (`Resting`, `Walking`, `Stress`, `Exercise`) and chronic conditions (`None`, `Heart`, `Lung`, `Both`) using random-walk boundaries.
 
 ---
 
@@ -335,6 +333,6 @@ python evaluate.py --model fusion
 ## 🔑 Key Design Decisions
 
 - **Differential Learning Rates**: FacialNet uses a `1e-4` learning rate for pretrained backbone layers and `1e-3` for the newly initialized head to ensure deep visual feature extraction is preserved without causing weight disruption.
-- **Subject-Wise Splits**: Splits train/val/test data by subjects rather than random index splitting to prevent data leakage and simulate real-world testing.
+- **Subject-Wise Splits**: Splits train/val/test data by subjects rather than random index splitting to prevent data leakage and reflect real-world evaluation.
 - **Class Imbalance Control**: Class weights are computed dynamically using inverse frequency and integrated inside the CrossEntropyLoss function.
 - **Windows Anti-Multiprocessing**: Disables multi-process PyTorch worker threads (`num_workers=0`) when running on Windows to prevent runtime deadlocks during dataset enumeration.
