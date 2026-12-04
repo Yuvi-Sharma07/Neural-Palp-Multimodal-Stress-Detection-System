@@ -1,0 +1,44 @@
+{
+  "summary": {
+    "inferred_sampling_rate_hz": 4.0,
+    "window_size_steps": 200,
+    "window_stride_steps": 100,
+    "window_duration_seconds": 50.0,
+    "stride_duration_seconds": 25.0,
+    "documented_sampling_rate_hz": 35.0,
+    "documented_window_duration_seconds": 5.71,
+    "sampling_rate_discrepancy_factor": 8.75,
+    "timestamp_column_found": false,
+    "inference_method": "Computed from empirical sample count per condition block duration (240 samples per 60s condition block)",
+    "key_insight": "Real sampling rate is ~4.0 Hz, NOT 35 Hz. A 200-step window captures 50.0 seconds of physiological dynamics, fitting inside a 60s condition block (240 samples) but exceeding 15s (56 samples) and 30s (118 samples) blocks."
+  },
+  "file_details": {
+    "physiological_signals_60sn.csv": {
+      "total_rows": 168000,
+      "num_subjects": 20,
+      "samples_per_subject": 8400,
+      "block_duration_seconds": 60,
+      "min_consecutive_block_samples": 240,
+      "inferred_sampling_rate_hz": 4.0,
+      "window_200_duration_seconds": 50.0
+    },
+    "physiological_signals_30sn.csv": {
+      "total_rows": 82600,
+      "num_subjects": 20,
+      "samples_per_subject": 4130,
+      "block_duration_seconds": 30,
+      "min_consecutive_block_samples": 118,
+      "inferred_sampling_rate_hz": 3.9333,
+      "window_200_duration_seconds": 50.85
+    },
+    "physiological_signals_15sn.csv": {
+      "total_rows": 39200,
+      "num_subjects": 20,
+      "samples_per_subject": 1960,
+      "block_duration_seconds": 15,
+      "min_consecutive_block_samples": 56,
+      "inferred_sampling_rate_hz": 3.7333,
+      "window_200_duration_seconds": 53.57
+    }
+  }
+}

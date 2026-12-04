@@ -1,0 +1,52 @@
+NEURAL PALP - REAL-WORLD COLLECTED DATASET EVALUATION REPORT
+=================================================================
+Subjects (7): Arushi, Shatakshi, Smridhi, Navya, Harshita, kanishka, japleen
+Total Clean Sensor Rows: 10080 (4.0 Hz, 720 rows/condition)
+FusionNet Session-Level (14 sessions): Acc=64.29%, ROC AUC=0.8367
+Positive Stress Shift (Stress > Resting): 7/7 subjects
+
+--- FacialNet (n=222) ---
+Accuracy:  63.06%
+Precision: 63.03%
+Recall:    63.06%
+F1 Score:  62.97%
+ROC AUC:   0.6620
+              precision    recall  f1-score   support
+
+     Resting       0.63      0.58      0.60       107
+      Stress       0.63      0.68      0.66       115
+
+    accuracy                           0.63       222
+   macro avg       0.63      0.63      0.63       222
+weighted avg       0.63      0.63      0.63       222
+
+--- PhysioNet v1 (n=84) ---
+Accuracy:  53.57%
+Precision: 65.95%
+Recall:    53.57%
+F1 Score:  42.39%
+ROC AUC:   0.6910
+              precision    recall  f1-score   support
+
+     Resting       0.80      0.10      0.17        42
+      Stress       0.52      0.98      0.68        42
+
+    accuracy                           0.54        84
+   macro avg       0.66      0.54      0.42        84
+weighted avg       0.66      0.54      0.42        84
+
+--- FusionNet (n=84) ---
+Accuracy:  70.24%
+Precision: 71.73%
+Recall:    70.24%
+F1 Score:  69.72%
+ROC AUC:   0.7035
+              precision    recall  f1-score   support
+
+     Resting       0.77      0.57      0.66        42
+      Stress       0.66      0.83      0.74        42
+
+    accuracy                           0.70        84
+   macro avg       0.72      0.70      0.70        84
+weighted avg       0.72      0.70      0.70        84
+

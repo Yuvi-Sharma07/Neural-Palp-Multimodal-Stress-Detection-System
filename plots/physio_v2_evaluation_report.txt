@@ -1,0 +1,16 @@
+============================================================
+PhysioNet v2 LOSO Cross-Validation Report (20 Folds)
+============================================================
+
+Overall Metrics (Mean +/- Std across 20 unseen subject test folds):
+  Accuracy:          58.67% +/- 15.61%
+  Balanced Accuracy: 53.18% +/- 10.41%
+  Macro F1:          47.37% +/- 11.41%
+  Precision (Macro): 53.48% +/- 9.98%
+  Recall (Macro):    53.18% +/- 10.41%
+  ROC AUC:           0.520 +/- 0.161
+
+Comparison against Old PhysioNet (LOSO):
+  Old PhysioNet Acc: 56.87% +/- 20.41% | Macro F1: 44.66% +/- 13.91%
+  Improvement: +1.80% Acc, +2.71% Macro F1, -4.80% Acc variance
+============================================================
