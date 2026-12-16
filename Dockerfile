@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements_deploy.txt
 
 # Copy only files needed for inference + web dashboard
 COPY config.py app.py ./
-COPY models/__init__.py models/physio_model.py models/facial_model.py models/fusion_model.py models/registry.py ./models/
+COPY models/ ./models/
 COPY templates/ ./templates/
 COPY checkpoints/physio_best.pth checkpoints/facial_best.pth checkpoints/fusion_best.pth ./checkpoints/
 

@@ -86,7 +86,7 @@ def evaluate_facial_collected(df, device):
     cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
     face_cascade = cv2.CascadeClassifier(cascade_path)
 
-    model = FacialNet(num_classes=config.FACIAL_NUM_CLASSES).to(device)
+    model = FacialNet(num_classes=config.FACIAL_NUM_CLASSES, pretrained=False).to(device)
     model.load_state_dict(torch.load(config.FACIAL_CHECKPOINT, map_location=device, weights_only=True))
     model.eval()
 
@@ -189,6 +189,7 @@ def evaluate_physio_and_fusion(df, face_cache, device):
         facial_classes=config.FACIAL_NUM_CLASSES,
         fusion_classes=config.FUSION_NUM_CLASSES,
         freeze_submodels=False,
+        pretrained_backbone=False,
     ).to(device)
     fusion_model.load_state_dict(torch.load(config.FUSION_CHECKPOINT, map_location=device, weights_only=True))
     fusion_model.eval()
