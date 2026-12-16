@@ -89,7 +89,7 @@ def evaluate_facial():
     _, _, test_loader = get_facial_dataloaders()
     device = config.DEVICE
 
-    model = FacialNet(config.FACIAL_NUM_CLASSES).to(device)
+    model = FacialNet(config.FACIAL_NUM_CLASSES, pretrained=False).to(device)
     model.load_state_dict(torch.load(config.FACIAL_CHECKPOINT, map_location=device, weights_only=True))
     model.eval()
 
@@ -151,7 +151,8 @@ def evaluate_fusion(physio_model_name=None):
         facial_classes=config.FACIAL_NUM_CLASSES,
         fusion_classes=config.FUSION_NUM_CLASSES,
         freeze_submodels=False,
-        physio_model=physio_model
+        physio_model=physio_model,
+        pretrained_backbone=False,
     ).to(device)
 
     model.load_state_dict(torch.load(fusion_ckpt, map_location=device, weights_only=True))

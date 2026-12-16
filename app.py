@@ -181,6 +181,7 @@ class NeuralPalpEngine:
             facial_classes=config.FACIAL_NUM_CLASSES,
             fusion_classes=config.FUSION_NUM_CLASSES,
             freeze_submodels=False,
+            pretrained_backbone=False,  # checkpoint below overwrites it; no download
         ).to(self.device)
         self.fusion_model.load_state_dict(
             torch.load(config.FUSION_CHECKPOINT, map_location=self.device, weights_only=True)

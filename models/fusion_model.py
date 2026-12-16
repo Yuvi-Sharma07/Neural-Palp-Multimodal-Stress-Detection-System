@@ -29,7 +29,8 @@ class FusionNet(nn.Module):
     def __init__(self, num_physio_channels=6, num_survey_features=17,
                  physio_classes=2, facial_classes=2, fusion_classes=2,
                  dropout=0.5, freeze_submodels=True,
-                 physio_model=None, physio_model_name=None):
+                 physio_model=None, physio_model_name=None,
+                 pretrained_backbone=True):
         super(FusionNet, self).__init__()
 
         self.freeze_submodels = freeze_submodels
@@ -51,7 +52,8 @@ class FusionNet(nn.Module):
                 num_survey_features=num_survey_features,
                 num_classes=physio_classes,
             )
-        self.facial_model = FacialNet(num_classes=facial_classes)
+        self.facial_model = FacialNet(num_classes=facial_classes,
+                                      pretrained=pretrained_backbone)
 
         # Optionally freeze sub-model weights
         if freeze_submodels:

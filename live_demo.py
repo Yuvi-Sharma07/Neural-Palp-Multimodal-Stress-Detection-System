@@ -58,7 +58,7 @@ MIN_WARMUP_SAMPLES = 20  # ~5 seconds at 4 Hz before switching from Facial-only 
 
 def load_facial_model(device):
     """Load trained FacialNet model."""
-    model = FacialNet(num_classes=config.FACIAL_NUM_CLASSES).to(device)
+    model = FacialNet(num_classes=config.FACIAL_NUM_CLASSES, pretrained=False).to(device)
     ckpt = config.FACIAL_CHECKPOINT
     if not os.path.exists(ckpt):
         print(f"[ERROR] FacialNet checkpoint not found: {ckpt}")
@@ -77,7 +77,8 @@ def load_fusion_model(device):
         physio_classes=config.PHYSIO_NUM_CLASSES,
         facial_classes=config.FACIAL_NUM_CLASSES,
         fusion_classes=config.FUSION_NUM_CLASSES,
-        freeze_submodels=False
+        freeze_submodels=False,
+        pretrained_backbone=False,
     ).to(device)
     ckpt = config.FUSION_CHECKPOINT
     if not os.path.exists(ckpt):
