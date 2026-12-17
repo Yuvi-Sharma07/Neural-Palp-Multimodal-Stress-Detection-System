@@ -13,16 +13,18 @@ Follow these 4 steps to deploy **Neural Palp** free on **Hugging Face Spaces** (
 ---
 
 ## Step 2: Upload Only the Required Inference Files
-Upload (via web UI or `git push`) **only these files** into your Space *(do NOT upload large training datasets or `serviceAccountKey.json`)*:
+Upload (via **Files → Add file → Upload files** in the web UI) **only these files** into your Space, keeping the folder structure *(do NOT upload training datasets, `serviceAccountKey.json`, or replace the Space's own `README.md`)*:
 - `Dockerfile`
+- `.dockerignore`
 - `requirements_deploy.txt`
 - `app.py`
 - `config.py`
 - `models/` (the whole folder)
 - `templates/index.html`
-- `checkpoints/fusion_best.pth` *(the only checkpoint the app needs — it already contains the physio + facial models)*
 
-> **Checkpoints are not in the GitHub repo** (they are gitignored). If you build from a fresh clone, either copy your local `checkpoints/fusion_best.pth` into the `checkpoints/` folder before building, **or** upload it somewhere with a direct download link (e.g. a GitHub Release asset) and add a Space **variable** `FUSION_CHECKPOINT_URL` with that link — the app downloads it on startup. Without either, the app stops with a clear "Model checkpoint not found" message.
+Take them from the latest `main` branch on GitHub (or run `git pull` on your laptop first), so you get the current fixes.
+
+> **The model file is downloaded automatically.** `app.py` needs only `checkpoints/fusion_best.pth` (it already contains the physio + facial models). It is published as a GitHub Release asset (`v1.0`), and the Dockerfile's `FUSION_CHECKPOINT_URL` points to it, so the app downloads it on first start — you do **not** need to upload it. To use a different model file, add a Space **variable** `FUSION_CHECKPOINT_URL` with its direct download link, or put the file at `checkpoints/fusion_best.pth` before building.
 
 ---
 
