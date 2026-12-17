@@ -167,12 +167,43 @@ class ClientSession:
         }
 
 
+def ensure_fusion_checkpoint():
+    """
+    Make sure the trained FusionNet checkpoint exists before the app starts.
+
+    Checkpoints are not stored in git. If the file is missing and the
+    FUSION_CHECKPOINT_URL environment variable is set (e.g. a GitHub Release
+    asset or a Hugging Face file link), download it once; otherwise stop with
+    a clear message instead of a bare FileNotFoundError.
+    """
+    ckpt = config.FUSION_CHECKPOINT
+    if os.path.isfile(ckpt):
+        return
+    url = os.environ.get("FUSION_CHECKPOINT_URL", "").strip()
+    if not url:
+        sys.exit(
+            f"\n  [ERROR] Model checkpoint not found: {ckpt}\n"
+            "  Either place 'fusion_best.pth' in the 'checkpoints/' folder\n"
+            "  (before 'docker build'), or set the FUSION_CHECKPOINT_URL\n"
+            "  environment variable to a direct download link for it.\n"
+        )
+    print(f"  [INIT] Checkpoint missing, downloading from FUSION_CHECKPOINT_URL...")
+    os.makedirs(os.path.dirname(ckpt), exist_ok=True)
+    try:
+        # Writes to a temp file and renames, so a failed download leaves no partial file
+        torch.hub.download_url_to_file(url, ckpt, progress=False)
+    except Exception as e:
+        sys.exit(f"\n  [ERROR] Could not download checkpoint from FUSION_CHECKPOINT_URL: {e}\n")
+    print(f"  [OK] Checkpoint saved to {ckpt}")
+
+
 # ═══════════════════════════════════════════════════════════════
 # Core Engine: Shared Models + Firebase + Concurrent Clients
 # ═══════════════════════════════════════════════════════════════
 class NeuralPalpEngine:
     def __init__(self):
         self.device = config.DEVICE
+        ensure_fusion_checkpoint()
         print(f"  [INIT] Loading FusionNet on {self.device}...")
         self.fusion_model = FusionNet(
             num_physio_channels=len(config.PHYSIO_FEATURES),
