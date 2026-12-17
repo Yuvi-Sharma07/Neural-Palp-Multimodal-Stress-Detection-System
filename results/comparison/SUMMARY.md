@@ -45,6 +45,6 @@ To test whether the performance differences between PhysioTCN and each prior mod
 
 ## 4. Final Recommendation for Downstream Pipeline
 
-1. **Modularity Accomplished:** The codebase now features a clean **Switchable Model Registry** (`models/registry.py`), allowing the professor to toggle between `physionet_v1`, `physionet_v2`, and `tcn` dynamically via CLI (`--physio_model`) or `config.py`.
+1. **Modularity Accomplished:** The codebase now features a clean **Switchable Model Registry** (`models/registry.py`), allowing anyone to toggle between `physionet_v1`, `physionet_v2`, and `tcn` dynamically via CLI (`--physio_model`) or `config.py`.
 2. **Downstream Integration:** PhysioTCN exports a strictly identical `get_features(x) -> (B, 256)` embedding interface, making it fully plug-and-play with `FusionNet` and `evaluate.py`.
 3. **Scientific Integrity:** Both the raw numbers and statistical tests confirm that on raw biosignals with 20 subjects, TCN provides an elegant, parallelizable alternative to recurrence, while classical engineered features (RF/XGB) remain competitive.

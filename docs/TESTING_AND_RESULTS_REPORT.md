@@ -56,7 +56,7 @@ To validate both **generalization performance** and **real-world end-to-end usab
 ## 3. Stage 2 — Real-World Hardware & Webcam Pilot Testing (7 Subjects)
 
 ### 3.1 Experimental Data Collection Protocol
-Using the 4.0 Hz real-time collector (`collect_data_fast.py`), data was gathered from **7 unseen participants** (`Arushi`, `Shatakshi`, `Smridhi`, `Navya`, `Harshita`, `kanishka`, `japleen`) under two controlled 3-minute conditions per participant:
+Using the 4.0 Hz real-time collector (`collect_data_fast.py`), data was gathered from **7 unseen participants** (`S1`, `S2`, `S3`, `S4`, `S5`, `S6`, `S7`) under two controlled 3-minute conditions per participant:
 - **Resting Condition (`Label = 0`):** 3 minutes relaxed sitting facing the webcam (`720` sensor samples @ 4.0 Hz + `18` webcam photos @ 0.1 Hz + continuous 44.1 kHz audio).
 - **Stress Condition (`Label = 1`):** 3 minutes cognitive stress induction (timed mental arithmetic / Stroop test) (`720` sensor samples @ 4.0 Hz + `18` webcam photos @ 0.1 Hz + continuous 44.1 kHz audio).
 
@@ -87,13 +87,13 @@ To ensure a scientifically fair and leak-free evaluation on real hardware:
 
 | Subject | FacialNet Acc | PhysioNet Acc | **FusionNet Acc** | Mean $P(\text{Stress})$: Resting $\rightarrow$ Stress | Stress Shift ($\Delta$) |
 |---|---:|---:|---:|---:|---:|
-| **Navya** | 82.9% | 58.3% | **91.7%** | `6.5%` $\rightarrow$ `64.1%` | **+57.7%** |
-| **Arushi** | 66.7% | 66.7% | **75.0%** | `47.5%` $\rightarrow$ `87.5%` | **+40.0%** |
-| **kanishka** | 70.4% | 50.0% | **75.0%** | `53.2%` $\rightarrow$ `88.7%` | **+35.5%** |
-| **Shatakshi** | 54.3% | 41.7% | **66.7%** | `62.1%` $\rightarrow$ `94.3%` | **+32.2%** |
-| **Smridhi** | 42.4% | 58.3% | **66.7%** | `44.1%` $\rightarrow$ `45.5%` | **+1.3%** |
-| **Harshita** | 63.9% | 50.0% | **58.3%** | `28.9%` $\rightarrow$ `49.6%` | **+20.6%** |
-| **japleen** | 62.5% | 50.0% | **58.3%** | `66.7%` $\rightarrow$ `82.5%` | **+15.8%** |
+| **S4** | 82.9% | 58.3% | **91.7%** | `6.5%` $\rightarrow$ `64.1%` | **+57.7%** |
+| **S1** | 66.7% | 66.7% | **75.0%** | `47.5%` $\rightarrow$ `87.5%` | **+40.0%** |
+| **S6** | 70.4% | 50.0% | **75.0%** | `53.2%` $\rightarrow$ `88.7%` | **+35.5%** |
+| **S2** | 54.3% | 41.7% | **66.7%** | `62.1%` $\rightarrow$ `94.3%` | **+32.2%** |
+| **S3** | 42.4% | 58.3% | **66.7%** | `44.1%` $\rightarrow$ `45.5%` | **+1.3%** |
+| **S5** | 63.9% | 50.0% | **58.3%** | `28.9%` $\rightarrow$ `49.6%` | **+20.6%** |
+| **S7** | 62.5% | 50.0% | **58.3%** | `66.7%` $\rightarrow$ `82.5%` | **+15.8%** |
 
 > **Generated Real-World Testing Plots (`plots/`):**  
 > - `plots/collected_confusion_matrices.png`  

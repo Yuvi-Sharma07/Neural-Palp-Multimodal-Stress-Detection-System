@@ -2,7 +2,17 @@
 
 Neural Palp is a deep-learning-based multimodal stress detection system that fuses **physiological signals** (EDA, BVP, Temperature, Accelerometer) captured from wearable sensors with **facial expression analysis** from camera inputs. The system classifies a subject's state as **Stressed** or **Not Stressed** (binary classification) using a late-fusion neural network architecture.
 
-It also contains a real-time data collection pipeline integrated with Firebase, webcam capture, and audio recording.
+It also contains a real-time data collection pipeline integrated with Firebase, webcam capture, and audio recording, and a multi-user web app for live stress assessment.
+
+### 📈 Results at a Glance
+
+| Evaluation | Model | Accuracy | Notes |
+|---|---|---:|---|
+| Held-out benchmark (2,979 images) | FacialNet (ResNet-18) | **84.89%** | Weighted F1 84.91% |
+| Held-out benchmark (249 windows, unseen subjects) | FusionNet (Physio + Face) | **81.12%** | +30 pts over physio-only (51.00%) |
+| Real-world pilot (7 participants, custom ESP32 wristband + webcam) | FusionNet | **70.24%** | ROC AUC 0.704; stress probability rose in **7/7** participants |
+
+Full details: [`docs/TESTING_AND_RESULTS_REPORT.md`](docs/TESTING_AND_RESULTS_REPORT.md) · physio model benchmark (PhysioNet v1/v2, TCN, RF, XGBoost, 20-fold LOSO): [`results/comparison/SUMMARY.md`](results/comparison/SUMMARY.md)
 
 ---
 
@@ -12,45 +22,34 @@ It also contains a real-time data collection pipeline integrated with Firebase, 
 Neural-Palp/
 ├── app.py                     # Multi-user Flask web server with 8s baseline calibration
 ├── templates/index.html       # 2-page live stress monitoring & assessment web UI
-├── START_PUBLIC_SERVER.bat    # Windows launcher for Flask server + Cloudflare HTTPS tunnel
+├── START_PUBLIC_SERVER.bat    # Windows launcher: Flask server + free Cloudflare HTTPS link
 ├── config.py                  # Central configuration (hyperparameters, paths, device)
 ├── utils.py                   # EarlyStopping, metrics, and plotting helpers
 ├── requirements.txt           # Python dependencies
-├── requirements_deploy.txt    # Cloud deployment dependencies
-├── Dockerfile                 # Container definition for cloud deployment
-├── README.md                  # Project documentation
-├── TESTING_AND_RESULTS_REPORT.md # Benchmark & 7-subject real-world validation report
-├── collect_data_fast.py       # 4 Hz Firebase wearable + webcam + audio collector
-├── collect_multimodal_data.py # Legacy multimodal sensor, video, and audio collector
-├── test_collected_data.py     # Real-world 7-subject hardware & webcam evaluation script
+├── requirements_deploy.txt    # Web-app-only dependencies (Docker)
+├── Dockerfile, .dockerignore  # Container for cloud deployment
+├── collect_data_fast.py       # 4 Hz Firebase wearable + webcam + audio data collector
+├── sync_from_cloud.py         # Pull deployed sessions back to the laptop
+├── test_collected_data.py     # Real-world 7-subject hardware & webcam evaluation
 ├── live_demo.py               # Standalone OpenCV live multimodal inference demo
-├── serviceAccountKey.json     # Firebase service account credential (gitignored)
 │
-├── data/
-│   ├── __init__.py
-│   ├── physio_dataset.py      # Physiological signal loader with sliding windows
-│   ├── physio_dataset_v2.py   # Subject-wise LOSO dataset loader
-│   └── facial_dataset.py      # Facial expression dataset loader (30K images)
+├── data/                      # Dataset loaders (physio sliding windows, LOSO, 30K facial images)
+├── models/                    # PhysioNet v1/v2, PhysioTCN, FacialNet, FusionNet, model registry
 │
-├── models/
-│   ├── __init__.py
-│   ├── physio_model.py        # PhysioNet (1D-CNN + BiLSTM + Survey integration)
-│   ├── physio_model_v2.py     # Regularized PhysioNet v2 architecture
-│   ├── physio_tcn.py          # Temporal Convolutional Network physiological branch
-│   ├── facial_model.py        # FacialNet (ResNet-18 Transfer Learning)
-│   ├── fusion_model.py        # FusionNet (Late Fusion Model)
-│   └── registry.py            # Unified model factory
+├── train_physio.py            # PhysioNet training
+├── train_physio_tcn.py        # PhysioTCN training
+├── train_facial.py            # FacialNet training
+├── train_fusion.py            # FusionNet two-phase training
+├── evaluate.py                # Metrics, confusion matrix, ROC
+├── experiments_physio.py      # Physio ablations / LOSO experiments
+├── experiments_physio_tcn.py  # PhysioTCN 20-fold LOSO
+├── compare_physio_models.py   # PhysioNet vs TCN vs RF vs XGBoost benchmark
+├── tools/make_plots.py        # Report figure generation
 │
-├── train_physio.py            # PhysioNet training script
-├── train_physio_tcn.py        # TCN physiological training script
-├── train_facial.py            # FacialNet training script
-├── train_fusion.py            # FusionNet two-phase training script
-├── evaluate.py                # Unified evaluation script (metrics, confusion matrix, ROC)
-│
-├── checkpoints/               # Saved model weights (gitignored)
+├── docs/                      # Deploy guide, testing report, project documentation, TCN notes
 ├── plots/                     # Benchmark & real-world validation plots
-├── results/                   # Ablation, LOSO, and comparison artifacts
-└── dataset/                   # Collected experimental data (gitignored)
+├── results/                   # LOSO, TCN and model-comparison artifacts
+└── checkpoints/               # Model weights (gitignored; fusion_best.pth is on the v1.0 GitHub Release)
 ```
 
 ---
@@ -258,7 +257,7 @@ Because the sub-models learn features from different domains, FusionNet is train
 
 ## 🔌 Hardware Integration & Real-time Data Collector
 
-The script `collect_multimodal_data.py` acts as an active recorder for live experiments. It runs multi-threaded tasks to capture data simultaneously from three sources:
+The script `collect_data_fast.py` acts as an active recorder for live experiments (polls the wristband at ~4 Hz to match the training data). It runs multi-threaded tasks to capture data simultaneously from three sources:
 
 1. **Firebase Realtime Database Integration**: 
    - Retrieves live sensor readings from the database path `sensors` (e.g. galvanic skin response `gsr`, core body temperature `temperature`, and 3-axis accelerometer/gyroscope `mpu` values: `ax, ay, az, gx, gy, gz`).
@@ -275,23 +274,29 @@ The script `collect_multimodal_data.py` acts as an active recorder for live expe
 ## 🚀 How to Run the Project
 
 ### 1. Pre-requisites & Installation
-Ensure you have Python 3.8+ installed. Install the dependencies listed in [requirements.txt](file:///d:/Capstone/requirements.txt):
+Ensure you have Python 3.8+ installed. Install the dependencies listed in [requirements.txt](requirements.txt):
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Live Data Collection (Optional)
+### 2. Run the Live Web App
+```bash
+python app.py            # http://127.0.0.1:5000
+```
+On first start the trained model (`checkpoints/fusion_best.pth`) is downloaded automatically from the v1.0 GitHub Release. To share it publicly for free, double-click `START_PUBLIC_SERVER.bat` (Cloudflare HTTPS tunnel). See [`docs/DEPLOY_GUIDE.md`](docs/DEPLOY_GUIDE.md).
+
+### 3. Live Data Collection (Optional)
 To log real-time multimodal experimental records:
 1. Save your database credential file as `serviceAccountKey.json` in the root workspace folder.
 2. Launch the collector script:
    ```bash
-   python collect_multimodal_data.py
+   python collect_data_fast.py --duration 180
    ```
 3. Enter participant parameters (name, condition, health state) in the command-line prompts.
-4. Press `CTRL + C` to stop the session. Sensor telemetry will save in CSV format, with audio and photographs written in their respective folders.
+4. The session stops automatically after the given duration (or press `CTRL + C`). Sensor telemetry will save in CSV format, with audio and photographs written in their respective folders.
 
-### 3. Model Training Pipeline
+### 4. Model Training Pipeline
 Train the individual networks in order to compile the pretrained weights for the fusion block:
 
 1. **Train PhysioNet** (Saves to `checkpoints/physio_best.pth`):
@@ -307,7 +312,7 @@ Train the individual networks in order to compile the pretrained weights for the
    python train_fusion.py
    ```
 
-### 4. Unified Performance Evaluation
+### 5. Unified Performance Evaluation
 To print test metrics (Accuracy, F1-Score, Recall, Precision) and export validation plots (ROC Curve, Confusion Matrix) to the `plots/` folder:
 
 ```bash

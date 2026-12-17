@@ -1,6 +1,6 @@
 NEURAL PALP - REAL-WORLD COLLECTED DATASET EVALUATION REPORT
 =================================================================
-Subjects (7): Arushi, Shatakshi, Smridhi, Navya, Harshita, kanishka, japleen
+Subjects (7): S1, S2, S3, S4, S5, S6, S7
 Total Clean Sensor Rows: 10080 (4.0 Hz, 720 rows/condition)
 FusionNet Session-Level (14 sessions): Acc=64.29%, ROC AUC=0.8367
 Positive Stress Shift (Stress > Resting): 7/7 subjects

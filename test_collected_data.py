@@ -68,6 +68,10 @@ def detect_and_preprocess_face(img_path, face_cascade):
 def load_collected_data():
     """Load and filter complete subject sessions (>= 200 samples per condition)."""
     df = pd.read_csv(CSV_PATH)
+    # Anonymize participants (S1, S2, ... in order of appearance) so no real
+    # names end up in plots, reports or the repository.
+    anon = {name: f"S{i}" for i, name in enumerate(df["Subject"].dropna().unique(), start=1)}
+    df["Subject"] = df["Subject"].map(anon)
     counts = df.groupby(["Subject", "Condition"]).size()
     valid_keys = counts[counts >= config.WINDOW_SIZE].index
 
