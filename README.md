@@ -4,7 +4,7 @@ Neural Palp is a deep-learning-based multimodal stress detection system that fus
 
 It also contains a real-time data collection pipeline integrated with Firebase, webcam capture, and audio recording, and a multi-user web app for live stress assessment.
 
-### 📈 Results at a Glance
+### Results at a Glance
 
 | Evaluation | Model | Accuracy | Notes |
 |---|---|---:|---|
@@ -54,7 +54,7 @@ Neural-Palp/
 
 ---
 
-## ⚡ System Architecture
+## System Architecture
 
 ### System Block Diagram
 The following block diagram demonstrates the end-to-end data pipeline and model flow of the Neural Palp system:
@@ -67,19 +67,19 @@ graph TB
         C["Survey Data<br/>(PSS, PANAS, Demographics)"]
     end
 
-    subgraph Data_Pipeline["⚙️ Data Processing Pipeline"]
+    subgraph Data_Pipeline["Data Processing Pipeline"]
         D["Sliding Window<br/>(200 timesteps, 50% overlap)"]
         E["Z-Score Normalization<br/>(6 channels)"]
         F["Image Processing & Normalization<br/>(30K dataset)"]
         G["Survey Feature Encoding<br/>(17 features)"]
     end
 
-    subgraph Model_Layer["🧠 Deep Learning Models"]
+    subgraph Model_Layer["Deep Learning Models"]
         H["PhysioNet<br/>(1D-CNN + BiLSTM)<br/>→ 256-d embedding"]
         I["FacialNet<br/>(ResNet-18 Transfer)<br/>→ 256-d embedding"]
     end
 
-    subgraph Fusion_Layer["🔗 Fusion Layer"]
+    subgraph Fusion_Layer["Fusion Layer"]
         J["Late Fusion<br/>Concat(512-d) → FC → BN → ReLU → FC"]
     end
 
@@ -149,7 +149,7 @@ graph LR
 
 ---
 
-## 🛠️ Technology Stack & Dependencies
+## Technology Stack & Dependencies
 
 The project is built using:
 - **Language**: Python 3.8+
@@ -162,7 +162,7 @@ The project is built using:
 
 ---
 
-## 📊 Data Pipeline Engineering
+## Data Pipeline Engineering
 
 ### 1. Physiological Dataset (`data/physio_dataset.py`)
 - **Survey Feature Integration**: Loads demographic information (Gender, Age, Height, Weight, MaritalStatus, SmokingStatus), PSS (Perceived Stress Scale - TotalPoints), and PANAS (Positive and Negative Affect Schedule - 10 features) mapping to **17 total survey features** per subject.
@@ -180,7 +180,7 @@ The project is built using:
 
 ---
 
-## 🧠 Deep Learning Models
+## Deep Learning Models
 
 ### 1. PhysioNet (`models/physio_model.py`)
 - **Input Dimensions**: Physiological signals (`(batch, 6, 200)`) + Survey feature vector (`(batch, 17)`).
@@ -209,7 +209,7 @@ The project is built using:
 
 ---
 
-## ⚡ Training & Evaluation Pipelines
+## Training & Evaluation Pipelines
 
 ### Training Activity Pipeline
 
@@ -255,7 +255,7 @@ Because the sub-models learn features from different domains, FusionNet is train
 
 ---
 
-## 🔌 Hardware Integration & Real-time Data Collector
+## Hardware Integration & Real-time Data Collector
 
 The script `collect_data_fast.py` acts as an active recorder for live experiments (polls the wristband at ~4 Hz to match the training data). It runs multi-threaded tasks to capture data simultaneously from three sources:
 
@@ -271,7 +271,7 @@ The script `collect_data_fast.py` acts as an active recorder for live experiment
 
 ---
 
-## 🚀 How to Run the Project
+## How to Run the Project
 
 ### 1. Pre-requisites & Installation
 Ensure you have Python 3.8+ installed. Install the dependencies listed in [requirements.txt](requirements.txt):
@@ -328,7 +328,7 @@ python evaluate.py --model fusion
 
 ---
 
-## 🔑 Key Design Decisions
+## Key Design Decisions
 
 - **Differential Learning Rates**: FacialNet uses a `1e-4` learning rate for pretrained backbone layers and `1e-3` for the newly initialized head to ensure deep visual feature extraction is preserved without causing weight disruption.
 - **Subject-Wise Splits**: Splits train/val/test data by subjects rather than random index splitting to prevent data leakage and reflect real-world evaluation.
