@@ -26,8 +26,9 @@ ENV/
 env.bak/
 venv.bak/
 
-# PyTorch checkpoints and models
-checkpoints/
+# PyTorch checkpoints and models (folder kept via .gitkeep for the Dockerfile)
+checkpoints/*
+!checkpoints/.gitkeep
 *.pth
 *.pt
 

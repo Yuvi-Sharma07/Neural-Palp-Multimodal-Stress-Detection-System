@@ -18,9 +18,11 @@ Upload (via web UI or `git push`) **only these files** into your Space *(do NOT 
 - `requirements_deploy.txt`
 - `app.py`
 - `config.py`
-- `models/` (`__init__.py`, `physio_model.py`, `facial_model.py`, `fusion_model.py`, `registry.py`)
+- `models/` (the whole folder)
 - `templates/index.html`
-- `checkpoints/` (`physio_best.pth`, `facial_best.pth`, `fusion_best.pth`)
+- `checkpoints/fusion_best.pth` *(the only checkpoint the app needs — it already contains the physio + facial models)*
+
+> **Checkpoints are not in the GitHub repo** (they are gitignored). If you build from a fresh clone, either copy your local `checkpoints/fusion_best.pth` into the `checkpoints/` folder before building, **or** upload it somewhere with a direct download link (e.g. a GitHub Release asset) and add a Space **variable** `FUSION_CHECKPOINT_URL` with that link — the app downloads it on startup. Without either, the app stops with a clear "Model checkpoint not found" message.
 
 ---
 

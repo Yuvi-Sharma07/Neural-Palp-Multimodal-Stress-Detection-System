@@ -22,14 +22,21 @@ class FacialNet(nn.Module):
     and a custom classification head is trained from scratch.
     """
 
-    def __init__(self, num_classes=2, dropout=0.5):
+    def __init__(self, num_classes=2, dropout=0.5, pretrained=True):
+        """
+        Args:
+            pretrained: Initialise the backbone with ImageNet weights (needs
+                internet on first use). Pass False when a trained checkpoint
+                is loaded right after, e.g. for inference or the web app.
+        """
         super(FacialNet, self).__init__()
 
         self.num_classes = num_classes
         self.feature_dim = 256
 
-        # Load pretrained ResNet-18
-        resnet = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
+        # Load ResNet-18 (ImageNet weights only when training from scratch)
+        weights = models.ResNet18_Weights.DEFAULT if pretrained else None
+        resnet = models.resnet18(weights=weights)
 
         # Modify first conv layer: 3-channel → 1-channel (grayscale)
         # Average the pretrained weights across the 3 input channels
