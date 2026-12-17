@@ -10,21 +10,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements_deploy.txt .
 RUN pip install --no-cache-dir -r requirements_deploy.txt
 
-# Copy only files needed for inference + web dashboard
-COPY config.py app.py ./
-COPY models/ ./models/
-COPY templates/ ./templates/
-# app.py only needs checkpoints/fusion_best.pth (it contains the physio + facial
-# sub-models). Checkpoints are not in git: the folder holds only a .gitkeep, so
-# this COPY never fails. If fusion_best.pth is present it is baked into the
-# image; otherwise set FUSION_CHECKPOINT_URL and the app downloads it at start.
-COPY checkpoints/ ./checkpoints/
+# Copy only files needed for inference + web dashboard. The list lives in
+# .dockerignore, so the build works even if checkpoints/ is missing (e.g. a
+# Hugging Face Space uploaded through the web UI). app.py only needs
+# checkpoints/fusion_best.pth: if present it is baked into the image,
+# otherwise the app downloads it from FUSION_CHECKPOINT_URL at start.
+COPY . .
 
 ENV PORT=7860
 ENV DISABLE_LOCAL_CAMERA=1
 ENV PYTHONUNBUFFERED=1
-# Optional: direct download link for fusion_best.pth (see DEPLOY_GUIDE.md)
-ENV FUSION_CHECKPOINT_URL=""
+# Download link for fusion_best.pth (GitHub Release v1.0). Override it with a
+# Space variable / `docker run -e` to use another model file.
+ENV FUSION_CHECKPOINT_URL="https://github.com/Yuvi-Sharma07/Neural-Palp-Multimodal-Stress-Detection-System/releases/download/v1.0/fusion_best.pth"
 
 EXPOSE 7860
 
