@@ -6,6 +6,20 @@ echo    Saves all user data locally on this laptop in user_sessions
 echo ============================================================
 echo.
 
+echo [0/2] Checking Python packages...
+python -c "import torch, torchvision, flask, cv2; assert hasattr(cv2, 'CascadeClassifier')" >nul 2>&1
+if errorlevel 1 (
+    echo Installing / repairing packages from requirements.txt, this can take a few minutes...
+    python -m pip install -r requirements.txt
+    if errorlevel 1 (
+        echo [ERROR] Package install failed. Check that Python is installed and on PATH.
+        pause
+        exit /b 1
+    )
+)
+echo [OK] Packages ready.
+echo.
+
 set "CF_EXE=cloudflared"
 where cloudflared >nul 2>&1
 if errorlevel 1 goto find_cf
@@ -32,8 +46,9 @@ exit /b 1
 echo [1/2] Starting Neural Palp Server in a new window...
 start "Neural Palp Server" cmd /k "cd /d ""%~dp0"" && python app.py"
 
-echo Waiting 6 seconds for models to load...
-timeout /t 6 /nobreak >nul
+echo Waiting 15 seconds for models to load...
+echo The first run also downloads the model file, about 50 MB.
+timeout /t 15 /nobreak >nul
 
 echo.
 echo [2/2] Opening Public HTTPS Link...

@@ -1,0 +1,9 @@
+# Build context = only what the web app needs (see Dockerfile).
+*
+!app.py
+!config.py
+!requirements_deploy.txt
+!models/
+!templates/
+!checkpoints/fusion_best.pth
+**/__pycache__
