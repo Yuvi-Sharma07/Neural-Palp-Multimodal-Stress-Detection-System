@@ -167,19 +167,26 @@ class ClientSession:
         }
 
 
+# Trained FusionNet checkpoint published as a GitHub Release asset (v1.0).
+DEFAULT_FUSION_CHECKPOINT_URL = (
+    "https://github.com/Yuvi-Sharma07/Neural-Palp-Multimodal-Stress-Detection-System"
+    "/releases/download/v1.0/fusion_best.pth"
+)
+
+
 def ensure_fusion_checkpoint():
     """
     Make sure the trained FusionNet checkpoint exists before the app starts.
 
     Checkpoints are not stored in git. If the file is missing and the
-    FUSION_CHECKPOINT_URL environment variable is set (e.g. a GitHub Release
-    asset or a Hugging Face file link), download it once; otherwise stop with
-    a clear message instead of a bare FileNotFoundError.
+    FUSION_CHECKPOINT_URL environment variable is set, download it once from
+    there; by default the v1.0 GitHub Release asset is used. Set the variable
+    to an empty string to disable the download.
     """
     ckpt = config.FUSION_CHECKPOINT
     if os.path.isfile(ckpt):
         return
-    url = os.environ.get("FUSION_CHECKPOINT_URL", "").strip()
+    url = os.environ.get("FUSION_CHECKPOINT_URL", DEFAULT_FUSION_CHECKPOINT_URL).strip()
     if not url:
         sys.exit(
             f"\n  [ERROR] Model checkpoint not found: {ckpt}\n"
@@ -187,7 +194,7 @@ def ensure_fusion_checkpoint():
             "  (before 'docker build'), or set the FUSION_CHECKPOINT_URL\n"
             "  environment variable to a direct download link for it.\n"
         )
-    print(f"  [INIT] Checkpoint missing, downloading from FUSION_CHECKPOINT_URL...")
+    print(f"  [INIT] Checkpoint missing, downloading it (~50 MB) from {url} ...")
     os.makedirs(os.path.dirname(ckpt), exist_ok=True)
     try:
         # Writes to a temp file and renames, so a failed download leaves no partial file
